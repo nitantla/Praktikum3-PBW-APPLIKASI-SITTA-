@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA Praktik - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="header-content">
+                <img src="assets/utlogo.png" alt="Logo Universitas Terbuka" class="logo">
+                <div class="header-text">
+                    <h1>SITTA UT</h1>
+                    <p>Sistem Informasi Transaksi dan Tracking Bahan Ajar</p>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <ul>
+                <li>
+                    <button @click="tab='stok'" :class="{ active: tab === 'stok' }">
+                        📦 Stok Bahan Ajar
+                    </button>
+                </li>
+                <li>
+                    <button @click="tab='tracking'" :class="{ active: tab === 'tracking' }">
+                        🚚 Tracking DO
+                    </button>
+                </li>
+                <li>
+                    <button @click="tab='order'" :class="{ active: tab === 'order' }">
+                        📝 Pemesanan
+                    </button>
+                </li>
+                <li>
+                    <a href="login.html" @click="logout" title="Logout">Keluar</a>
+                </li>
+            </ul>
+        </nav>
+
+        <main>
+            <section v-show="tab==='stok'">
+                <div class="container">
+                    <div class="card">
+                        <h2>Stok Bahan Ajar</h2>
+                        <ba-stock-table 
+                            :bahanajar="state.stok"
+                            :upbjjlist="state.upbjjList"
+                            :kategorilist="state.kategoriList"
+                            @update-bahan-ajar="updateBahanAjar">
+                        </ba-stock-table>
+                    </div>
+                </div>
+            </section>
+
+            <section v-show="tab==='tracking'">
+                <div class="container container-wide">
+                    <div class="card">
+                        <h2>Tracking Delivery Order</h2>
+                        <do-tracking 
+                            :trackingdata="state.tracking"
+                            @tambah-perjalanan="tambahPerjalanan">
+                        </do-tracking>
+                    </div>
+                </div>
+            </section>
+
+            <section v-show="tab==='order'">
+                <div class="container container-wide">
+                    <order-form 
+                        :paket="state.paket"
+                        :pengirimanlist="state.pengirimanList"
+                        :trackingdata="state.tracking"
+                        @tambah-do="handleNewDO">
+                    </order-form>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Created by Anita Natalia 049966522</p>
+        </footer>
+    </div>
+
+    <!-- Scripts (urutan penting) -->
+    <script>
+        // Proteksi akses - cek login sebelum load aplikasi
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <script src="js/services/api.js"></script>
+    <!-- Muat template dari file eksternal sebelum komponen -->
+    <script src="js/template-loader.js"></script>
+    <!-- Tunggu template dimuat sebelum meregistrasi komponen -->
+    <script>
+        function loadComponentsAndApp() {
+            // Muat komponen secara berurutan
+            var script1 = document.createElement('script');
+            script1.src = 'js/components/stock-table.js';
+            
+            var script2 = document.createElement('script');
+            script2.src = 'js/components/do-tracking.js';
+            
+            var script3 = document.createElement('script');
+            script3.src = 'js/components/order-form.js';
+            
+            var script4 = document.createElement('script');
+            script4.src = 'js/app.js';
+            
+            // Muat secara berurutan untuk memastikan urutan
+            script1.onload = function() {
+                document.body.appendChild(script2);
+            };
+            script2.onload = function() {
+                document.body.appendChild(script3);
+            };
+            script3.onload = function() {
+                document.body.appendChild(script4);
+            };
+            
+            document.body.appendChild(script1);
+        }
+        
+        // Tunggu template dimuat via event
+        document.addEventListener('templatesLoaded', function() {
+            loadComponentsAndApp();
+        });
+        
+        // Fallback: Cek apakah template sudah dimuat (untuk jaringan cepat)
+        setTimeout(function() {
+            if (document.getElementById('tpl-stock-table') && 
+                document.getElementById('tpl-do-tracking') && 
+                document.getElementById('tpl-order-form')) {
+                if (!document.querySelector('script[src*="stock-table.js"]')) {
+                    loadComponentsAndApp();
+                }
+            }
+        }, 100);
+    </script>
+</body>
+</html>

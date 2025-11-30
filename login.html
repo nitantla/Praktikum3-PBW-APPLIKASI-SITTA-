@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universitas Terbuka - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="assets/utlogo.png" alt="Logo Universitas Terbuka" class="login-logo">
+                <h1 class="login-title">UNIVERSITAS TERBUKA</h1>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="login-form-group">
+                    <input type="email" id="email" name="email" placeholder="Email UT-Daerah" class="login-input" required>
+                </div>
+                
+                <div class="login-form-group">
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" placeholder="Password" class="login-input" required>
+                        <button type="button" id="togglePassword" class="password-toggle" onclick="togglePasswordVisibility()" title="Tampilkan/Sembunyikan Password">
+                            <span id="toggleIcon">👁️</span>
+                        </button>
+                        <div class="password-warning" id="passwordWarning">
+                            <span class="warning-icon">!</span>
+                            <span class="warning-text">Isi bidang ini.</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberEmail" name="rememberEmail">
+                    <label for="rememberEmail">Ingat email</label>
+                </div>
+                
+                <button type="submit" class="login-btn">Masuk</button>
+            </form>
+            
+            <div class="login-footer-buttons">
+                <button onclick="openModal('forgotModal')" class="footer-btn">Lupa Password</button>
+                <button onclick="openModal('registerModal')" class="footer-btn">Daftar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('forgotModal')">&times;</span>
+            <h2>Lupa Password</h2>
+            <form id="forgotForm">
+                <div class="form-group">
+                    <label for="forgotEmail">Email:</label>
+                    <input type="email" id="forgotEmail" name="forgotEmail" required>
+                </div>
+                <button type="submit" class="btn">Kirim Reset Password</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>Daftar Akun</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regName">Nama Lengkap:</label>
+                    <input type="text" id="regName" name="regName" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email:</label>
+                    <input type="email" id="regEmail" name="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password:</label>
+                    <input type="password" id="regPassword" name="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">Konfirmasi Password:</label>
+                    <input type="password" id="regConfirmPassword" name="regConfirmPassword" required>
+                </div>
+                <button type="submit" class="btn">Daftar</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/services/api.js"></script>
+    <script src="js/login.js"></script>
+    
+    <footer>
+        <p>Created by Anita Natalia 049966522</p>
+    </footer>
+</body>
+</html>
+

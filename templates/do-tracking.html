@@ -1,0 +1,75 @@
+<script type="text/x-template" id="tpl-do-tracking">
+<div>
+    <div style="margin-bottom: 20px;">
+        <form @submit.prevent="cariTracking" class="search-form">
+            <div class="form-group">
+                <label>Nomor DO atau NIM:</label>
+                <input type="text" v-model="noDOPencarian" placeholder="Masukkan nomor DO atau NIM" @keyup.enter="cariTracking" @keyup.esc="resetPencarian">
+            </div>
+            <button type="submit" class="btn">Cari</button>
+            <button type="button" @click="resetPencarian" class="btn btn-secondary">Reset</button>
+        </form>
+    </div>
+    <div v-show="hasilTracking" class="result-card">
+        <h3>Hasil Pencarian</h3>
+        <div class="tracking-section">
+            <h4 class="tracking-section-title">Informasi Mahasiswa</h4>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">Nama:</strong>
+                <span class="tracking-value">{{ trackingData.nama }}</span>
+            </div>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">NIM:</strong>
+                <span class="tracking-value">{{ trackingData.nim }}</span>
+            </div>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">No. DO:</strong>
+                <span class="tracking-value">{{ trackingData.noDO }}</span>
+            </div>
+        </div>
+        <div class="tracking-section">
+            <h4 class="tracking-section-title">Status Pengiriman</h4>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">Status:</strong>
+                <span class="status-badge" :class="getStatusClass(trackingData.status)">{{ trackingData.status }}</span>
+            </div>
+        </div>
+        <div class="tracking-section">
+            <h4 class="tracking-section-title">Detail Ekspedisi</h4>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">Ekspedisi:</strong>
+                <span class="tracking-value">{{ trackingData.ekspedisi }}</span>
+            </div>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">Tanggal Kirim:</strong>
+                <span class="tracking-value">{{ formatTanggal(trackingData.tanggalKirim) }}</span>
+            </div>
+            <div class="tracking-info-item">
+                <strong class="tracking-label">Total Harga:</strong>
+                <span class="tracking-value">{{ formatCurrency(trackingData.total) }}</span>
+            </div>
+        </div>
+        <div v-if="trackingData.perjalanan && trackingData.perjalanan.length > 0" class="tracking-section">
+            <h4 class="tracking-section-title">Riwayat Perjalanan</h4>
+            <div v-for="(perjalanan, index) in trackingData.perjalanan" :key="index" class="tracking-info-item">
+                <strong>{{ perjalanan.waktu }}</strong><br>
+                <span>{{ perjalanan.keterangan }}</span>
+            </div>
+        </div>
+        <div style="margin-top: 20px;">
+            <h4>Tambah Status Perjalanan</h4>
+            <form @submit.prevent="tambahPerjalanan">
+                <div class="form-group">
+                    <label>Keterangan:</label>
+                    <input type="text" v-model="keteranganBaru" required>
+                </div>
+                <button type="submit" class="btn">Tambah</button>
+            </form>
+        </div>
+    </div>
+    <div v-show="tidakDitemukan" class="result-card">
+        <h3>Data Tidak Ditemukan</h3>
+        <p>Nomor delivery order atau NIM yang Anda cari tidak ditemukan.</p>
+    </div>
+</div>
+</script>

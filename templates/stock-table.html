@@ -1,0 +1,189 @@
+<script type="text/x-template" id="tpl-stock-table">
+<div>
+    <div style="margin-bottom: 20px;">
+        <button @click="showForm = !showForm" class="btn btn-success">Tambah Bahan Ajar</button>
+    </div>
+    <div v-show="showForm" class="add-form">
+        <h3>Tambah Bahan Ajar Baru</h3>
+        <form @submit.prevent="tambahBahanAjar" @keyup.enter="tambahBahanAjar">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kode:</label>
+                    <input type="text" v-model="formBaru.kode" required>
+                </div>
+                <div class="form-group">
+                    <label>Judul:</label>
+                    <input type="text" v-model="formBaru.judul" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kategori:</label>
+                    <select v-model="formBaru.kategori" required>
+                        <option value="">Pilih Kategori</option>
+                        <option v-for="kat in kategoriList" :key="kat" :value="kat">{{ kat }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>UT-Daerah:</label>
+                    <select v-model="formBaru.upbjj" required>
+                        <option value="">Pilih UT-Daerah</option>
+                        <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Lokasi Rak:</label>
+                    <input type="text" v-model="formBaru.lokasiRak" required>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Stok:</label>
+                    <input type="number" v-model.number="formBaru.qty" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Safety Stock:</label>
+                    <input type="number" v-model.number="formBaru.safety" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Harga:</label>
+                    <input type="number" v-model.number="formBaru.harga" min="0" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Catatan:</label>
+                <input type="text" v-model="formBaru.catatanHTML">
+            </div>
+            <button type="submit" class="btn">Simpan</button>
+            <button type="button" @click="resetForm" class="btn btn-secondary">Batal</button>
+        </form>
+    </div>
+    <div style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Filter UT-Daerah:</label>
+            <select v-model="filterUpbjj" @change="updateKategoriFilter">
+                <option value="">Semua</option>
+                <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+            </select>
+        </div>
+        <div class="form-group" v-show="filterUpbjj !== ''" style="margin-bottom: 0;">
+            <label>Filter Kategori:</label>
+            <select v-model="filterKategori">
+                <option value="">Semua</option>
+                <option v-for="kat in kategoriListFiltered" :key="kat" :value="kat">{{ kat }}</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Filter Stok:</label>
+            <select v-model="filterStok">
+                <option value="semua">Semua</option>
+                <option value="reorder">Perlu Reorder (qty < safety atau qty = 0)</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Sort By:</label>
+            <select v-model="sortBy">
+                <option value="judul">Judul</option>
+                <option value="qty">Stok</option>
+                <option value="harga">Harga</option>
+            </select>
+        </div>
+        <button @click="resetFilter" class="btn btn-secondary">Reset Filter</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Kode</th>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>UT-Daerah</th>
+                <th>Lokasi Rak</th>
+                <th>Harga</th>
+                <th>Qty</th>
+                <th>Safety</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="(item, index) in filteredAndSorted" :key="index">
+                <td>{{ item.kode }}</td>
+                <td>{{ item.judul }}</td>
+                <td>{{ item.kategori }}</td>
+                <td>{{ item.upbjj }}</td>
+                <td>{{ item.lokasiRak }}</td>
+                <td>{{ formatCurrency(item.harga) }}</td>
+                <td>{{ formatQty(item.qty) }}</td>
+                <td>{{ formatQty(item.safety) }}</td>
+                <td>
+                    <span v-if="item.qty >= item.safety" style="color: green; font-weight: bold;">✓ Aman</span>
+                    <span v-else-if="item.qty > 0" style="color: orange; font-weight: bold;">⚠ Menipis</span>
+                    <span v-else style="color: red; font-weight: bold;">✗ Kosong</span>
+                    <span v-if="item.catatanHTML" style="cursor: help; margin-left: 5px;" :title="item.catatanHTML">
+                        <span v-html="item.catatanHTML"></span>
+                    </span>
+                </td>
+                <td class="action-cell">
+                    <div class="action-buttons">
+                        <button @click="editItem(index)" class="btn btn-edit">Edit</button>
+                        <button @click="hapusItem(index)" class="btn btn-delete">Hapus</button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div v-show="showEditForm" class="card" style="margin-top: 20px;">
+        <h3>Edit Bahan Ajar</h3>
+        <form @submit.prevent="simpanEdit" @keyup.enter="simpanEdit">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kode:</label>
+                    <input type="text" v-model="editForm.kode" required>
+                </div>
+                <div class="form-group">
+                    <label>Judul:</label>
+                    <input type="text" v-model="editForm.judul" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kategori:</label>
+                    <select v-model="editForm.kategori" required>
+                        <option v-for="kat in kategoriList" :key="kat" :value="kat">{{ kat }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>UT-Daerah:</label>
+                    <select v-model="editForm.upbjj" required>
+                        <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Lokasi Rak:</label>
+                    <input type="text" v-model="editForm.lokasiRak" required>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Stok:</label>
+                    <input type="number" v-model.number="editForm.qty" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Safety Stock:</label>
+                    <input type="number" v-model.number="editForm.safety" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Harga:</label>
+                    <input type="number" v-model.number="editForm.harga" min="0" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Catatan:</label>
+                <input type="text" v-model="editForm.catatanHTML">
+            </div>
+            <button type="submit" class="btn">Simpan</button>
+            <button type="button" @click="batalEdit" class="btn btn-secondary">Batal</button>
+        </form>
+    </div>
+</div>
+</script>
